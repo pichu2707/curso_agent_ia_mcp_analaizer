@@ -1,64 +1,135 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
-from crewai.agents.agent_builder.base_agent import BaseAgent
+from crewai_tools import SerperDevTool # Hace búsquedas en Google
+from pydantic import BaseModel, Field
 from typing import List
-# If you want to run a snippet of code before or after the crew starts,
-# you can use the @before_kickoff and @after_kickoff decorators
-# https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
+
+class TrendingCompany(BaseModel):
+    """
+    Modelo que representa una empresa en tendencia.
+
+    Args:
+        BaseModel (_type_): _description_
+    """
+    name: str = Field(description="Nombre de la empresa")
+    ticker: str = Field(description="Ticker de la empresa")
+    reason: str = Field(description="Razón por la que esta empresa está en tendencia")
+
+class TrendingCompanyList(BaseModel):
+    """
+    Modelo que representa una lista de empresas en tendencia.
+
+    Args:
+        BaseModel (_type_): _description_
+    """
+    companies: List[TrendingCompany] = Field(description="Lista de empresas en tendencia")
+
+class TrendingCompanyReserach(BaseModel):
+    """
+    Modelo que representa la investigación de una empresa en tendencia.
+
+    Args:
+        BaseModel (_type_): _description_
+    """
+    name: str = Field(..., description="Nombre de la empresa")
+    market_position: str = Field(description="Posición en el mercado de la empresa")
+    future_outlook: str = Field(description="Perspectiva de futuro y perspectiva de crecimiento de la empresa")
+    investment_potentiial: str = Field(description="Potencial de inversión de la empresa")
 
 @CrewBase
-class FinancialResearche():
-    """FinancialResearche crew"""
+class StockPicker():
+    """
+    Clase para seleccionar acciones en función de la investigación de empresas en tendencia.
+    """
 
-    agents: List[BaseAgent]
-    tasks: List[Task]
-
-    # Learn more about YAML configuration files here:
-    # Agents: https://docs.crewai.com/concepts/agents#yaml-configuration-recommended
-    # Tasks: https://docs.crewai.com/concepts/tasks#yaml-configuration-recommended
+    agents_config = 'config/agents.yaml'
+    tasks_config = 'config/tasks.yaml'
     
-    # If you would like to add tools to your agents, you can learn more about it here:
-    # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
-    def researcher(self) -> Agent:
-        return Agent(
-            config=self.agents_config['researcher'], # type: ignore[index]
-            verbose=True
-        )
+    def trending_company_finder(self) -> Agent:
+        """
+        Agente que encuentra empresas en tendencia.
 
+        Returns:
+            Agent: Agente que encuentra empresas en tendencia.
+        """
+        return Agent(config=self.agents_config['trending_company_finder'], 
+                    tools=[SerperDevTool()]
+                    )
+    
     @agent
-    def reporting_analyst(self) -> Agent:
-        return Agent(
-            config=self.agents_config['reporting_analyst'], # type: ignore[index]
-            verbose=True
-        )
+    def financial_research(self) -> Agent:
+        """
+        Agente que realiza la investigación financiera de una empresa en tendencia.
 
-    # To learn more about structured task outputs,
-    # task dependencies, and task callbacks, check out the documentation:
-    # https://docs.crewai.com/concepts/tasks#overview-of-a-task
+        Returns:
+            Agent: Agente que realiza la investigación financiera de una empresa en tendencia.
+        """
+        return Agent(config=self.agents_config['financial_research'], 
+                    tools=[SerperDevTool()]
+                    )
+    
+    @agent
+    def stock_picker(self) -> Agent:
+        """
+        Agente que selecciona acciones en función de la investigación de empresas en tendencia.
+
+        Returns:
+            Agent: Agente que selecciona acciones en función de la investigación de empresas en tendencia.
+        """
+        return Agent(config=self.agents_config['stock_picker'])
+    
     @task
-    def research_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['research_task'], # type: ignore[index]
-        )
+    def find_trending_companies(self) -> Task:
+        """
+        Tarea que encuentra empresas en tendencia.
 
+        Returns:
+            Task: Tarea que encuentra empresas en tendencia.
+        """
+        return Task(config=self.tasks_config['find_trending_companies'], 
+                    output_pydantic=TrendingCompanyList,
+                    )
+    
     @task
-    def reporting_task(self) -> Task:
-        return Task(
-            config=self.tasks_config['reporting_task'], # type: ignore[index]
-            output_file='report.md'
-        )
+    def research_trending_company(self) -> Task:
+        """
+        Tarea que realiza la investigación financiera de una empresa en tendencia.
 
+        Returns:
+            Task: Tarea que realiza la investigación financiera de una empresa en tendencia.
+        """
+        return Task(config=self.tasks_config['research_trending_company'], 
+                    output_pydantic=TrendingCompanyReserach,
+                    )
+    
+    @task
+    def pick_best_company(self) -> Task:
+        """_summary_
+
+        Returns:
+            Task: Seleccióna la mejor empresa en tendencia.
+        """
+        return Task(config=self.tasks_config['pick_best_company'])
+    
     @crew
     def crew(self) -> Crew:
-        """Creates the FinancialResearche crew"""
-        # To learn how to add knowledge sources to your crew, check out the documentation:
-        # https://docs.crewai.com/concepts/knowledge#what-is-knowledge
+        """
+        Crew que ejecuta el proceso de selección de acciones en función de la investigación de empresas en tendencia.
+
+        Returns:
+            Crew: Crew que ejecuta el proceso de selección de acciones en función de la investigación de empresas en tendencia.
+        """
+        manager = Agent(
+            config=self.agents_config['manager'],
+            allow_delegation=True,
+
+        )
 
         return Crew(
-            agents=self.agents, # Automatically created by the @agent decorator
-            tasks=self.tasks, # Automatically created by the @task decorator
-            process=Process.sequential,
+            agents = self.agents,
+            tasks = self.tasks,
+            process=Process.hierarchical,
             verbose=True,
-            # process=Process.hierarchical, # In case you wanna use that instead https://docs.crewai.com/how-to/Hierarchical/
+            manager_agent=manager
         )
