@@ -85,11 +85,11 @@ cd modulo_1 && python app.py
 
 Los notebooks se abren con Jupyter o VS Code usando ese mismo entorno.
 
-**3. Módulo 3** (Python 3.10 a 3.13). Cada proyecto es independiente:
+**3. Módulo 3** (Python 3.10 a 3.13). Cada proyecto es independiente, tiene su propio README y lee las claves de un archivo `.env` en su carpeta:
 
 ```bash
 cd modulo_3/debater
-uv run run_crew
+uv run --env-file .env run_crew
 ```
 
 `coder` y `engineering_team` ejecutan el código que generan dentro de Docker, así que debe estar en marcha.
