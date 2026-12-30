@@ -107,6 +107,10 @@ uv run --env-file .env run_crew
 - Son ejercicios de 2025. Algunos modelos pueden haberse retirado y habrá que cambiar su nombre.
 - Los ejercicios no incluyen todavía ningún servidor ni cliente MCP.
 
+## ¿Hablamos?
+
+¿Quieres aplicar agentes de IA en tu empresa? Escríbeme a [hola@javilazaro.es](mailto:hola@javilazaro.es?subject=Agentes%20de%20IA%20para%20mi%20empresa) y cuéntame qué te gustaría automatizar.
+
 ## Autor y licencia
 
 Javi Lázaro · [javilazaro.es](https://javilazaro.es) · Licencia [Apache 2.0](LICENSE)
