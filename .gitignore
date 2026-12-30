@@ -1,24 +1,10 @@
-#Códigos y APIs personales
+# Códigos y APIs personales
 .env
 
-# Entorno virtual
-<<<<<<< HEAD
+# Entornos virtuales
 .venv/
-
-# Variables de entorno
-.env
-/.env
-.env
-# Directorios de configuración y archivos específicos del proyecto
 curso-mcp/
 
 # Directorios de caché y archivos temporales
 __pypackages__/
 __pycache__/
-=======
-curso-mcp/
-
-#Carpetas de caché
-__pycache__/
-
->>>>>>> c33841f742e0123605bcba5f97b7d0199a1bc822
